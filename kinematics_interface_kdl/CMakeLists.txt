@@ -1,21 +1,23 @@
 cmake_minimum_required(VERSION 3.16)
 project(kinematics_interface_kdl LANGUAGES CXX)
 
-find_package(ros2_control_cmake REQUIRED)
-set_compiler_options()
-export_windows_symbols()
+if(CMAKE_CXX_COMPILER_ID MATCHES "(GNU|Clang)")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# The classes are not marked for export, so without this MSVC creates no import library
+# (same as export_windows_symbols() of ros2_control_cmake in later distros)
+set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   kdl_parser
   kinematics_interface
   pluginlib
-  realtime_tools
   tf2_eigen_kdl
 )
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
-find_package(backward_ros REQUIRED)
 foreach(Dependency IN ITEMS ${THIS_PACKAGE_INCLUDE_DEPENDS})
   find_package(${Dependency} REQUIRED)
 endforeach()
@@ -31,25 +33,28 @@ target_include_directories(kinematics_interface_kdl PUBLIC
   $<INSTALL_INTERFACE:include/kinematics_interface_kdl>
 )
 target_compile_features(kinematics_interface_kdl PUBLIC cxx_std_17)
+ament_target_dependencies(kinematics_interface_kdl PUBLIC
+  ${THIS_PACKAGE_INCLUDE_DEPENDS}
+)
 target_link_libraries(kinematics_interface_kdl PUBLIC
   Eigen3::Eigen
-  kdl_parser::kdl_parser
-  kinematics_interface::kinematics_interface
-  pluginlib::pluginlib
-  realtime_tools::realtime_tools
-  tf2_eigen_kdl::tf2_eigen_kdl
 )
 
 pluginlib_export_plugin_description_file(kinematics_interface kinematics_interface_kdl.xml)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gmock REQUIRED)
+  find_package(ros2_control_test_assets REQUIRED)
 
   ament_add_gmock(
     test_kinematics_interface_kdl
     test/test_kinematics_interface_kdl.cpp
   )
-  target_link_libraries(test_kinematics_interface_kdl kinematics_interface::kinematics_interface_tests)
+  target_link_libraries(test_kinematics_interface_kdl kinematics_interface_kdl)
+
+  # TODO: Use target_link_libraries once ros2_control_test_assets'
+  #       CMake include export is fixed
+  ament_target_dependencies(test_kinematics_interface_kdl ros2_control_test_assets)
 endif()
 
 install(
