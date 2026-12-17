@@ -2,33 +2,29 @@
 Changelog for package kinematics_interface_pinocchio
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-2.4.4 (2026-12-17)
+1.7.3 (2026-12-17)
 ------------------
-* Do not link the Pinocchio plugin library into its test (`#367 <https://github.com/ros-controls/kinematics_interface/issues/367>`_)
-* Take one position per continuous joint in the Pinocchio plugin (`#350 <https://github.com/ros-controls/kinematics_interface/issues/350>`_)
-* Clear the Pinocchio Jacobian before computing it for a frame (`#361 <https://github.com/ros-controls/kinematics_interface/issues/361>`_)
-* Add recursive mutex to KDL and Pinocchio plugins (`#340 <https://github.com/ros-controls/kinematics_interface/issues/340>`_)
-* Contributors: Christoph Fröhlich, Rahul Seervi, Sai Kishor Kothakota
+* Do not link the Pinocchio plugin library into its test (backport `#367 <https://github.com/ros-controls/kinematics_interface/issues/367>`_) (`#370 <https://github.com/ros-controls/kinematics_interface/issues/370>`_)
+* Take one position per continuous joint in the Pinocchio plugin (backport `#350 <https://github.com/ros-controls/kinematics_interface/issues/350>`_) (`#364 <https://github.com/ros-controls/kinematics_interface/issues/364>`_)
+* Clear the Pinocchio Jacobian before computing it for a frame (backport `#361 <https://github.com/ros-controls/kinematics_interface/issues/361>`_) (`#363 <https://github.com/ros-controls/kinematics_interface/issues/363>`_)
+* Add recursive mutex to KDL and Pinocchio plugins (backport `#340 <https://github.com/ros-controls/kinematics_interface/issues/340>`_) (`#356 <https://github.com/ros-controls/kinematics_interface/issues/356>`_)
+* Contributors: mergify[bot]
 
-2.4.3 (2026-11-01)
+1.7.2 (2026-11-01)
 ------------------
-* Fix swap in kinematic chain (`#319 <https://github.com/ros-controls/kinematics_interface/issues/319>`_)
-* Fix frame inconsistencies in pinocchio plugin (`#304 <https://github.com/ros-controls/kinematics_interface/issues/304>`_)
-* Contributors: Christoph Fröhlich, Saif Sidhik
+* Fix swap in kinematic chain (backport `#319 <https://github.com/ros-controls/kinematics_interface/issues/319>`_) (`#320 <https://github.com/ros-controls/kinematics_interface/issues/320>`_)
+* Fix frame inconsistencies in pinocchio plugin (backport `#304 <https://github.com/ros-controls/kinematics_interface/issues/304>`_) (`#318 <https://github.com/ros-controls/kinematics_interface/issues/318>`_)
+* Contributors: mergify[bot]
 
-2.4.2 (2026-05-14)
+1.7.1 (2026-05-14)
 ------------------
+* Fix deprecated `frame` member of pinocchio (backport `#280 <https://github.com/ros-controls/kinematics_interface/issues/280>`_) (`#288 <https://github.com/ros-controls/kinematics_interface/issues/288>`_)
+* Contributors: mergify[bot]
 
-2.4.1 (2026-05-13)
+1.7.0 (2025-12-06)
 ------------------
-* Fix deprecated `frame` member of pinocchio (`#280 <https://github.com/ros-controls/kinematics_interface/issues/280>`_)
-* Bump C++ version to C++20 (`#259 <https://github.com/ros-controls/kinematics_interface/issues/259>`_)
-* Contributors: Christoph Fröhlich
-
-2.4.0 (2025-12-06)
-------------------
-* Add pinocchio plugin (`#199 <https://github.com/ros-controls/kinematics_interface/issues/199>`_)
-* Contributors: Christoph Fröhlich
+* Add pinocchio plugin (backport `#199 <https://github.com/ros-controls/kinematics_interface/issues/199>`_) (`#225 <https://github.com/ros-controls/kinematics_interface/issues/225>`_)
+* Contributors: mergify[bot]
 
 0.0.2 (2025-06-28)
 ------------------

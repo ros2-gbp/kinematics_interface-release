@@ -467,55 +467,6 @@ TYPED_TEST_P(TestPlugin, plugin_function_std_vector)
   EXPECT_THAT(jacobian_inverse, MatrixNear(jacobian_inverse_est, 0.02));
 }
 
-TYPED_TEST_P(TestPlugin, plugin_calculate_frame_difference)
-{
-  // compute the difference between two cartesian frames
-  Eigen::Matrix<double, 7, 1> x_a, x_b;
-  x_a << 0, 1, 0, 0, 0, 0, 1;
-  x_b << 2, 3, 0, 0, 1, 0, 0;
-  double dt = 1.0;
-  kinematics_interface::Vector6d delta_x = kinematics_interface::Vector6d::Zero();
-  kinematics_interface::Vector6d delta_x_est;
-  delta_x_est << 2, 2, 0, 0, 3.14, 0;
-  ASSERT_TRUE(this->ik_->calculate_frame_difference(x_a, x_b, dt, delta_x));
-
-  // ensure that difference math is correct
-  EXPECT_THAT(delta_x, MatrixNear(delta_x_est, 0.02));
-}
-
-TYPED_TEST_P(TestPlugin, plugin_calculate_frame_difference_std_vector)
-{
-  // compute the difference between two cartesian frames
-  std::vector<double> x_a(7), x_b(7);
-  x_a = {0, 1, 0, 0, 0, 0, 1};
-  x_b = {2, 3, 0, 0, 1, 0, 0};
-  double dt = 1.0;
-  std::vector<double> delta_x = {0, 0, 0, 0, 0, 0};
-  std::vector<double> delta_x_est = {2, 2, 0, 0, 3.14, 0};
-  ASSERT_TRUE(this->ik_->calculate_frame_difference(x_a, x_b, dt, delta_x));
-
-  // ensure that difference math is correct
-  EXPECT_THAT(delta_x, ::testing::Pointwise(::testing::DoubleNear(0.02), delta_x_est));
-}
-
-TYPED_TEST_P(TestPlugin, plugin_calculate_frame_difference_rotated_base)
-{
-  // Regression test: the angular part of the frame difference must be expressed in the
-  // base frame for it to be useful for control.
-  // Here R_a = Rz(90 deg), so a (wrong) local-frame result would point about +x while the
-  // correct base-frame result points about +y.
-  Eigen::Matrix<double, 7, 1> x_a, x_b;
-  x_a << 0, 0, 0, 0, 0, 0.70710678, 0.70710678;  // Rz(90 deg)
-  x_b << 0, 0, 0, 0.5, 0.5, 0.5, 0.5;            // Rz(90 deg) * Rx(90 deg)
-  double dt = 1.0;
-  kinematics_interface::Vector6d delta_x = kinematics_interface::Vector6d::Zero();
-  kinematics_interface::Vector6d delta_x_est;
-  delta_x_est << 0, 0, 0, 0, 1.5708, 0;  // angular velocity about +y in the base frame
-  ASSERT_TRUE(this->ik_->calculate_frame_difference(x_a, x_b, dt, delta_x));
-
-  EXPECT_THAT(delta_x, MatrixNear(delta_x_est, 1e-3));
-}
-
 TYPED_TEST_P(TestPlugin, incorrect_parameters)
 {
   this->loadTipParameter("");
@@ -550,16 +501,12 @@ TYPED_TEST_P(TestPlugin, incorrect_input_sizes)
   Eigen::VectorXd delta_theta = Eigen::VectorXd::Zero(2);
   kinematics_interface::Vector6d delta_x_est;
   Eigen::Matrix<double, Eigen::Dynamic, 6> jacobian = Eigen::Matrix<double, 2, 6>::Zero();
-  Eigen::Matrix<double, 7, 1> x_a, x_b;
 
   // wrong size input vector
   Eigen::VectorXd vec_5 = Eigen::VectorXd::Zero(5);
 
   // wrong size input jacobian
   Eigen::Matrix<double, Eigen::Dynamic, 6> mat_5_6 = Eigen::Matrix<double, 5, 6>::Zero();
-
-  // wrong value for period
-  double dt = -0.1;
 
   // calculate transform
   ASSERT_FALSE(
@@ -587,9 +534,6 @@ TYPED_TEST_P(TestPlugin, incorrect_input_sizes)
   ASSERT_FALSE(this->ik_->calculate_jacobian_inverse(vec_5, this->end_effector_, jacobian));
   ASSERT_FALSE(this->ik_->calculate_jacobian_inverse(pos, this->end_effector_, mat_5_6));
   ASSERT_FALSE(this->ik_->calculate_jacobian_inverse(pos, "link_not_in_model", jacobian));
-
-  // compute the difference between two cartesian frames
-  ASSERT_FALSE(this->ik_->calculate_frame_difference(x_a, x_b, dt, delta_x));
 }
 
 TYPED_TEST_P(TestPlugin, plugin_no_robot_description)
@@ -621,12 +565,8 @@ TYPED_TEST_P(TestPlugin, plugin_is_thread_safe)
   std::vector<Eigen::MatrixXd> expected_transform;
   std::vector<Eigen::VectorXd> expected_delta_theta;
   std::vector<kinematics_interface::Vector6d> expected_delta_x;
-  std::vector<Eigen::Matrix<double, 7, 1>> frames_b;
-  std::vector<kinematics_interface::Vector6d> expected_frame_diff;
   const kinematics_interface::Vector6d delta_x_in =
     (kinematics_interface::Vector6d() << 0.1, 0.2, 0.3, 0.01, 0.02, 0.03).finished();
-  Eigen::Matrix<double, 7, 1> frame_a;
-  frame_a << 0, 1, 0, 0, 0, 0, 1;
   for (int t = 0; t < kThreads; ++t)
   {
     Eigen::Matrix<double, Eigen::Dynamic, 6> jac_inv = Eigen::Matrix<double, 3, 6>::Zero();
@@ -644,16 +584,6 @@ TYPED_TEST_P(TestPlugin, plugin_is_thread_safe)
     ASSERT_TRUE(this->ik_->convert_joint_deltas_to_cartesian_deltas(
       positions[t], positions[t], this->end_effector_, delta_x));
     expected_delta_x.push_back(delta_x);
-
-    // rotation of 0.3 * (t + 1) rad around z, so each thread computes a different difference
-    const double half_angle = 0.15 * (t + 1);
-    Eigen::Matrix<double, 7, 1> frame_b;
-    frame_b << t + 1.0, 0, 0, 0, 0, std::sin(half_angle), std::cos(half_angle);
-    Eigen::Matrix<double, 7, 1> a = frame_a;
-    kinematics_interface::Vector6d frame_diff = kinematics_interface::Vector6d::Zero();
-    ASSERT_TRUE(this->ik_->calculate_frame_difference(a, frame_b, 1.0, frame_diff));
-    frames_b.push_back(frame_b);
-    expected_frame_diff.push_back(frame_diff);
   }
 
   std::atomic<int> failures{0};
@@ -667,9 +597,7 @@ TYPED_TEST_P(TestPlugin, plugin_is_thread_safe)
         Eigen::Matrix<double, Eigen::Dynamic, 6> jac_inv = Eigen::Matrix<double, 3, 6>::Zero();
         Eigen::Isometry3d tf;
         Eigen::VectorXd delta_theta = Eigen::VectorXd::Zero(3);
-        kinematics_interface::Vector6d delta_x, frame_diff;
-        Eigen::Matrix<double, 7, 1> a = frame_a;
-        Eigen::Matrix<double, 7, 1> b = frames_b[t];
+        kinematics_interface::Vector6d delta_x;
         for (int i = 0; i < kIterations; ++i)
         {
           if (
@@ -684,9 +612,7 @@ TYPED_TEST_P(TestPlugin, plugin_is_thread_safe)
             !delta_theta.isApprox(expected_delta_theta[t], 1e-9) ||
             !this->ik_->convert_joint_deltas_to_cartesian_deltas(
               positions[t], positions[t], this->end_effector_, delta_x) ||
-            !delta_x.isApprox(expected_delta_x[t], 1e-9) ||
-            !this->ik_->calculate_frame_difference(a, b, 1.0, frame_diff) ||
-            !frame_diff.isApprox(expected_frame_diff[t], 1e-9))
+            !delta_x.isApprox(expected_delta_x[t], 1e-9))
           {
             ++failures;
           }
@@ -742,9 +668,8 @@ REGISTER_TYPED_TEST_SUITE_P(
   TestPlugin, plugin_function_basic, plugin_function_reduced_model_tip,
   plugin_function_reduced_model_base, plugin_jacobian_and_transform_in_root_frame,
   plugin_swapped_base_tip_keeps_chain_consistent, plugin_continuous_joint,
-  plugin_continuous_joint_outside_chain, plugin_function_std_vector,
-  plugin_calculate_frame_difference, plugin_calculate_frame_difference_std_vector,
-  plugin_calculate_frame_difference_rotated_base, incorrect_parameters, incorrect_input_sizes,
-  plugin_no_robot_description, plugin_is_thread_safe, plugin_jacobian_of_link_before_tip);
+  plugin_continuous_joint_outside_chain, plugin_function_std_vector, incorrect_parameters,
+  incorrect_input_sizes, plugin_no_robot_description, plugin_is_thread_safe,
+  plugin_jacobian_of_link_before_tip);
 
 #endif  // KINEMATICS_INTERFACE_COMMON_TESTS_HPP_

@@ -76,10 +76,6 @@ public:
     const Eigen::VectorXd & joint_pos, const std::string & link_name,
     Eigen::Matrix<double, Eigen::Dynamic, 6> & jacobian_inverse) override;
 
-  bool calculate_frame_difference(
-    Eigen::Matrix<double, 7, 1> & x_a, Eigen::Matrix<double, 7, 1> & x_b, double dt,
-    Eigen::Matrix<double, 6, 1> & delta_x) override;
-
 private:
   // verification methods
   bool verify_initialized();
@@ -87,7 +83,6 @@ private:
   bool verify_joint_vector(const Eigen::VectorXd & joint_vector);
   bool verify_jacobian(const Eigen::Matrix<double, 6, Eigen::Dynamic> & jacobian);
   bool verify_jacobian_inverse(const Eigen::Matrix<double, Eigen::Dynamic, 6> & jacobian);
-  bool verify_period(const double dt);
 
   // Guards all member state below. Recursive because public methods call each other
   // (e.g. convert_cartesian_deltas_to_joint_deltas -> calculate_jacobian_inverse).
@@ -99,8 +94,7 @@ private:
   KDL::Chain chain_;
   std::shared_ptr<KDL::ChainFkSolverPos_recursive> fk_pos_solver_;
   KDL::JntArray q_;
-  Eigen::Matrix<KDL::Frame, 2, 1> frames_;
-  KDL::Twist delta_x_;
+  KDL::Frame frame_;
   std::shared_ptr<KDL::Jacobian> jacobian_;
   std::shared_ptr<Eigen::Matrix<double, Eigen::Dynamic, 6>> jacobian_inverse_;
   std::shared_ptr<KDL::ChainJntToJacSolver> jac_solver_;
