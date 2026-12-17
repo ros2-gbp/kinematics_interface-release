@@ -1,3 +1,29 @@
+## kinematics_interface (lyrical) - 2.4.4-1
+
+The packages in the `kinematics_interface` repository were released into the `lyrical` distro by running `/usr/bin/bloom-release -r lyrical kinematics_interface -y` on `Thu, 17 Dec 2026 09:02:11 -0000`
+
+These packages were released:
+- `kinematics_interface`
+- `kinematics_interface_kdl`
+- `kinematics_interface_pinocchio`
+
+Version of package(s) in repository `kinematics_interface`:
+
+- upstream repository: https://github.com/ros-controls/kinematics_interface.git
+- release repository: https://github.com/ros2-gbp/kinematics_interface-release.git
+- rosdistro version: `2.4.3-2`
+- old version: `2.4.3-2`
+- new version: `2.4.4-1`
+
+Versions of tools used:
+
+- bloom version: `0.14.4`
+- catkin_pkg version: `1.1.1`
+- rosdep version: `0.27.0`
+- rosdistro version: `1.1.0`
+- vcstools version: `0.1.42`
+
+
 ## kinematics_interface (rolling) - 2.4.4-1
 
 The packages in the `kinematics_interface` repository were released into the `rolling` distro by running `/usr/bin/bloom-release -r rolling kinematics_interface -y` on `Thu, 17 Dec 2026 09:00:59 -0000`
